@@ -93,3 +93,10 @@ body,
   width: 0px;
   height: 0px;
 }
+
+.auth-container {
+    margin-top: 40px;
+
+    --amplify-components-authenticator-router-width: 360px;
+    --amplify-components-authenticator-router-border-width: 0;
+}

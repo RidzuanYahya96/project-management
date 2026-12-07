@@ -49,7 +49,7 @@ const formFields = {
 //const AuthProvider = ({ children }: any) => {
 const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     return (
-        <div>
+        <div className="auth-container">
             <Authenticator formFields={formFields}>
                 {({ user }) =>
                     user ? (
