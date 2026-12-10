@@ -98,10 +98,15 @@ export const api = createApi({
                     const { userSub } = session;
                     //const { accessToken } = session.tokens ?? {};
 
-                    const userDetailsResponse = await fetchWithBQ(`users/${userSub}`);
-                    const userDetails = userDetailsResponse.data as User;
+                    const userDetailsResponse = await fetchWithBQ("users/me");
 
-                    return { data: { user, userSub, userDetails }};
+		    if (userDetailsResponse.error) {
+                        return { error: userDetailsResponse.error };
+		    }
+
+		    const userDetails = userDetailsResponse.data as User;
+
+		    return { data: { user, userSub, userDetails }};
                 } catch (error: unknown) {
                     return {
                         error: {
