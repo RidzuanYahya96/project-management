@@ -81,7 +81,7 @@ const ReusablePriorityPage = ({ priority }: Props) => {
     const [view, setView] = useState("list");
     const [isModalNewTaskOpen, setIsModalNewTaskOpen] = useState(false);
 
-    const { data: currentUser } = useGetAuthUserQuery({});
+    const { data: currentUser } = useGetAuthUserQuery(undefined);
     const userId = currentUser?.userDetails?.userId ?? null;
 
     const { data: tasks, isLoading, isError: isTaskError } = useGetTaskByUserQuery(userId || 0, {

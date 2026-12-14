@@ -35,8 +35,10 @@ model Project {
   id           Int           @id @default(autoincrement())
   name         String
   description  String?
+  status       String        @default("Planning")
   startDate    DateTime?
   endDate      DateTime?
+  createdAt    DateTime      @default(now())
   tasks        Task[]
   projectTeams ProjectTeam[]
 }

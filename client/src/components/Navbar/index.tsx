@@ -12,7 +12,7 @@ const Navbar = () => {
     const isSidebarCollapsed = useAppSelector((state) => state.global.isSidebarCollapsed);
     const isDarkMode = useAppSelector((state) => state.global.isDarkMode);
 
-    const { data: currentUser } = useGetAuthUserQuery({});
+    const { data: currentUser } = useGetAuthUserQuery(undefined);
     const handleSignOut = async () => {
         try {
             await signOut();
@@ -30,7 +30,7 @@ const Navbar = () => {
             <div className="flex items-center gap-8">
                 {!isSidebarCollapsed ? null : (
                     <button onClick={() => dispatch(setIsSidebarCollapsed(!isSidebarCollapsed))}>
-                        <Menu className="h-8 w-8 dark:test-white" />
+                        <Menu className="h-8 w-8 dark:text-white" />
                     </button>
                 )}
                 <div className="relative flex h-min w-[200px]">

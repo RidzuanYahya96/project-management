@@ -1,9 +1,14 @@
 import { Router } from "express";
-import { createProject, getProjects } from "../controllers/projectController"; 
+import {
+    createProject,
+    getProjects,
+    updateProject,
+} from "../controllers/projectController";
 
 const router = Router();
 
 router.get("/", getProjects);
 router.post("/", createProject);
+router.patch("/:id", updateProject);
 
 export default router;

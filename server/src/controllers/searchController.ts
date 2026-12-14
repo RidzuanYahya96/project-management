@@ -1,9 +1,5 @@
 import { Request, Response } from "express";
-//import { PrismaClient } from "@prisma/client";
 import prisma from "../lib/prisma";
-
-//const prisma = new PrismaClient();
-
 
 export const search = async (
     req: Request,
@@ -29,6 +25,22 @@ export const search = async (
                         { description: { contains: query, mode: "insensitive" } },
                     ],
                 },
+                include: {
+                    project: {
+                        select: {
+                            id: true,
+                            name: true,
+                        },
+                    },
+                    author: true,
+                    assignee: true,
+                    _count: {
+                        select: {
+                            attachments: true,
+                            comments: true,
+                        },
+                    },
+                },
             }),
 
             prisma.project.findMany({
@@ -38,16 +50,74 @@ export const search = async (
                         { description: { contains: query, mode: "insensitive" } },
                     ],
                 },
+                include: {
+                    tasks: {
+                        select: {
+                            id: true,
+                            status: true,
+                        },
+                    },
+                    projectTeams: {
+                        include: {
+                            team: {
+                                include: {
+                                    user: {
+                                        select: {
+                                            userId: true,
+                                            username: true,
+                                            profilePictureUrl: true,
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
             }),
 
             prisma.user.findMany({
                 where: {
                     username: { contains: query, mode: "insensitive" },
                 },
+                include: {
+                    team: true,
+                    _count: {
+                        select: {
+                            authoredTasks: true,
+                            assignedTasks: true,
+                            taskAssignments: true,
+                        },
+                    },
+                },
             }),
         ]);
 
-        res.json({ tasks, projects, users });
+        const enrichedProjects = projects.map((project) => {
+            const members = new Map();
+
+            project.projectTeams.forEach((projectTeam) => {
+                projectTeam.team.user.forEach((user) => {
+                    members.set(user.userId, user);
+                });
+            });
+
+            return {
+                ...project,
+                totalTasks: project.tasks.length,
+                completedTasks: project.tasks.filter(
+                    (task) => task.status === "Completed"
+                ).length,
+                memberCount: members.size,
+                members: Array.from(members.values()),
+                projectTeams: undefined,
+            };
+        });
+
+        res.json({
+            tasks,
+            projects: enrichedProjects,
+            users,
+        });
     } catch (error: unknown) {
         console.error("Error performing search:", error);
 
@@ -55,4 +125,4 @@ export const search = async (
             message: "Error performing search.",
         });
     }
-}; 
+};

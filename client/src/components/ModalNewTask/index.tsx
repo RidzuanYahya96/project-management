@@ -7,14 +7,15 @@ type Props = {
     isOpen: boolean;
     onClose: () => void;
     id?: string | null;
+    initialStatus?: Status | "";
 }
 
-const ModalNewTask = ({ isOpen, onClose, id = null }: Props) => {
+const ModalNewTask = ({ isOpen, onClose, id = null, initialStatus }: Props) => {
     const [createTask, {isLoading}] = useCreateTaskMutation();
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
-    const [status, setStatus] = useState<Status>(Status.ToDo);
-    const [priority, setPriority] = useState<Priority>(Priority.Backlog);
+    const [status, setStatus] = useState<Status | "">(initialStatus ?? "");
+    const [priority, setPriority] = useState<Priority | "">("");
     const [tags, setTags] = useState("");
     const [startDate, setStartDate] = useState("");
     const [dueDate, setDueDate] = useState("");
@@ -32,10 +33,19 @@ const ModalNewTask = ({ isOpen, onClose, id = null }: Props) => {
 
         if (
             !title.trim() ||
+            status === "" ||
+            priority === "" ||
             !Number.isInteger(parsedProjectId) ||
             parsedProjectId <= 0 ||
             !Number.isInteger(parsedAuthorUserId) ||
-            parsedAuthorUserId <= 0 || !(id !== null || projectId)
+            parsedAuthorUserId <= 0 ||
+            (
+                parsedAssignedUserId !== undefined &&
+                (
+                    !Number.isInteger(parsedAssignedUserId) ||
+                    parsedAssignedUserId <= 0
+                )
+            )
         ) {
             console.error("Invalid task details", {
                 title,
@@ -75,8 +85,33 @@ const ModalNewTask = ({ isOpen, onClose, id = null }: Props) => {
     };
 
     const isFormValid = () => {
-        return title && authorUserId && !(id !== null || projectId);
-    }
+        const parsedProjectId = id !== null
+            ? Number(id)
+            : Number(projectId);
+
+        const parsedAuthorUserId = Number(authorUserId);
+
+        const parsedAssignedUserId = assignedUserId
+            ? Number(assignedUserId)
+            : undefined;
+
+        return (
+            title.trim().length > 0 &&
+            status !== "" &&
+            priority !== "" &&
+            Number.isInteger(parsedProjectId) &&
+            parsedProjectId > 0 &&
+            Number.isInteger(parsedAuthorUserId) &&
+            parsedAuthorUserId > 0 &&
+            (
+                parsedAssignedUserId === undefined ||
+                (
+                    Number.isInteger(parsedAssignedUserId) &&
+                    parsedAssignedUserId > 0
+                )
+            )
+        );
+    };
 
     const inputStyles = "w-full rounded border border-gray-300 p-2 shadow-sm dark:border-dark-tertiary dark:bg-dark-tertiary dark:text-white dark:focus:outline-none";
 
